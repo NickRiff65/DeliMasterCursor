@@ -225,7 +225,7 @@ function vistaPara(usuario, s) {
     vista.puede_compartir_direccion = ESTADOS_PARA_COMPARTIR.includes(s.estado) && !direccionVisible(s);
   }
   // Precio cerrado ya pagado: falta que el maestro confirme su llegada con el código (ambas partes lo saben).
-  // Los trabajos pagados antes de este cambio no tienen código y no lo exigen.
+  // Los trabajos pagados antes de que se exigiera el código no lo tienen y no lo exigen.
   vista.llegada_pendiente = llegadaPendiente({ ...s, codigo_llegada: codigo });
   if ((usuario.id === s.cliente?.id || usuario.rol === 'admin') && (s.estado === 'visita_pagada' || vista.llegada_pendiente)) {
     vista.codigo_llegada = codigo;

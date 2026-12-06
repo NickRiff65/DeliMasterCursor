@@ -1,15 +1,14 @@
 // Mide cuánto acierta la detección del problema por foto con fotos reales, con el proveedor de IA
-// configurado (Claude o Gemini). Corriéndolo con ambos se comparan acierto, tiempo y costo.
+// configurado (Gemini): acierto, tiempo y consumo de tokens.
 //
 //   npm run evaluar-fotos                          → carpeta fotos-ia/ y el proveedor de backend/.env
-//   npm run evaluar-fotos -- --proveedor gemini    → fuerza un proveedor (claude o gemini)
+//   npm run evaluar-fotos -- --proveedor gemini    → fuerza el proveedor
 //   npm run evaluar-fotos -- <carpeta>             → otra carpeta con la misma estructura
 //
 // La carpeta tiene una subcarpeta por servicio esperado (electricidad, gasfiteria, cerrajeria, techumbre,
 // vidrieria, poda-altura) y una llamada «ninguna» para fotos que no muestran un problema de esos oficios.
-// Cada foto (JPG, PNG o WebP) es un caso. Necesita la clave del proveedor en backend/.env: con Claude cada
-// foto cuesta unos 2 centavos de dólar (el script muestra el costo real); el nivel gratuito de Gemini no
-// cobra, pero tiene un tope de consultas por minuto y por día (el script espera y reintenta si lo alcanza).
+// Cada foto (JPG, PNG o WebP) es un caso. Necesita GEMINI_API_KEY en backend/.env: el nivel gratuito de
+// Gemini no cobra, pero tiene un tope de consultas por minuto y por día (el script espera y reintenta).
 //
 // Resultado: una tabla en la consola y un CSV en la misma carpeta (resultados-<proveedor>-<fecha>.csv), para
 // el informe: acierto general y por servicio, cuántas veces la IA prefirió no decidir y el tiempo medio.
@@ -17,7 +16,6 @@ import { readdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { detectarEnFotos, elegirProveedor, CATEGORIAS_FOTO, PROVEEDORES } from '../src/modules/solicitudes/interpreteFoto.js';
-import { PRECIO_CLAUDE } from '../src/modules/solicitudes/ia/claude.js';
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const argumentos = process.argv.slice(2);
@@ -33,8 +31,8 @@ const EXTENSIONES = new Set(['.jpg', '.jpeg', '.png', '.webp']);
 const proveedor = elegirProveedor();
 if (!proveedor) {
   console.error(process.env.IA_PROVEEDOR
-    ? `El proveedor «${process.env.IA_PROVEEDOR}» no existe o le falta su clave en backend/.env (claude: ANTHROPIC_API_KEY · gemini: GEMINI_API_KEY).`
-    : 'Falta la clave de un proveedor en backend/.env: ANTHROPIC_API_KEY (Claude) o GEMINI_API_KEY (Gemini).');
+    ? `El proveedor «${process.env.IA_PROVEEDOR}» no existe o le falta su clave en backend/.env (GEMINI_API_KEY).`
+    : 'Falta GEMINI_API_KEY en backend/.env.');
   process.exit(1);
 }
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -121,12 +119,7 @@ console.log(`Fotos con problema en que no decidió (el cliente elige el servicio
 console.log(`Fotos con problema en que eligió un servicio equivocado: ${equivocadas} de ${conProblema.length}`);
 console.log(`Tiempo medio por foto: ${(filas.reduce((t, f) => t + f.ms, 0) / filas.length / 1000).toFixed(1)} s`);
 const tokens = `${tokensEntrada.toLocaleString('es-CL')} tokens de entrada y ${tokensSalida.toLocaleString('es-CL')} de salida`;
-if (proveedor === 'claude') {
-  const costo = (tokensEntrada * PRECIO_CLAUDE.entrada + tokensSalida * PRECIO_CLAUDE.salida) / 1_000_000;
-  console.log(`Costo: US$${costo.toFixed(3)} (${tokens}) · US$${(costo / filas.length).toFixed(4)} por foto`);
-} else {
-  console.log(`Costo: sin cobro en el nivel gratuito de Gemini (${tokens}; en el nivel pagado, ver los precios de Google)`);
-}
+console.log(`Costo: sin cobro en el nivel gratuito de Gemini (${tokens}; en el nivel pagado, ver los precios de Google)`);
 
 const csv = (v) => `"${String(v).replaceAll('"', '""')}"`;
 const sello = new Date().toLocaleString('sv-SE', { timeZone: 'America/Santiago' }).slice(0, 16).replace(' ', '-').replace(':', '');

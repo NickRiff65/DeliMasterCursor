@@ -86,8 +86,8 @@ describe('Maestros disponibles', () => {
     expect(screen.getByText('Las visitas se agendan dentro de este horario.')).toBeOnTheScreen();
   });
 
-  // Desde la lista de una solicitud ya publicada, «Contratar» en el perfil elige a ese maestro para ella:
-  // no vuelve a pedir el servicio (antes abría «Pedir un servicio» y chocaba con la solicitud activa)
+  // Desde la lista de una solicitud ya publicada, «Contratar» en el perfil elige a ese maestro para ella
+  // y no crea otra solicitud
   test('al venir desde una solicitud, Contratar le asigna esa misma solicitud', async () => {
     const llamadas = simularApi({
       'GET /auth/yo': { usuario: cliente },
@@ -107,7 +107,7 @@ describe('Maestros disponibles', () => {
     expect(llamadas.some((l) => l.ruta === '/solicitudes' && l.metodo === 'POST')).toBe(false);
   });
 
-  // Antes el perfil no mostraba el portafolio aunque el maestro hubiera subido fotos desde DeliMaster Pro
+  // El perfil muestra el portafolio que el maestro sube desde DeliMaster Pro
   test('el perfil muestra las fotos de trabajos anteriores y abre cada una en grande', async () => {
     simularApi({
       'GET /auth/yo': { usuario: cliente },

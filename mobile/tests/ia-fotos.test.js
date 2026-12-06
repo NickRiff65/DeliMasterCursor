@@ -21,7 +21,7 @@ const analisis = {
   categoria: { slug: 'electricidad', nombre: 'Electricidad' }, confianza: 'alta',
   descripcion: 'El enchufe de la pared tiene marcas de quemado y la tapa está derretida.',
   peligro: 'No lo uses y corta la luz del automático hasta que llegue el maestro.',
-  pregunta: '¿Saltó el automático?', modelo: 'claude-opus-5-5',
+  pregunta: '¿Saltó el automático?', modelo: 'gemini-3.1-flash-lite',
 };
 
 async function abrirConFoto(rutas) {

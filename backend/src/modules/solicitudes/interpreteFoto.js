@@ -1,10 +1,9 @@
-// Detección del problema a partir de fotos (desafío del profesor, noviembre 2026): el cliente sube 1 a 3
+// Detección del problema a partir de fotos: el cliente sube 1 a 3
 // fotos sin escribir nada y una IA de visión propone el servicio y una descripción. La IA solo rellena el
 // formulario: el cliente la revisa y la corrige antes de enviar, y la solicitud nunca se crea sola.
 //
-// El proveedor se elige en backend/.env (IA_PROVEEDOR): Claude Opus 5.5 de Anthropic (de pago por uso)
-// o Gemini de Google (con nivel gratuito para pruebas). Ambos reciben las mismas instrucciones y deben
-// responder con el mismo esquema, así que se pueden comparar con `npm run evaluar-fotos`.
+// El proveedor es Gemini de Google (GEMINI_API_KEY en backend/.env). La respuesta debe cumplir un esquema
+// fijo, y su acierto se mide con `npm run evaluar-fotos`.
 //
 // En esta etapa de pruebas reconoce solo los oficios prioritarios (CATEGORIAS_FOTO); con cualquier otra
 // cosa responde que no la identificó y el cliente sigue como siempre. Para sumar un oficio basta con
@@ -15,7 +14,6 @@ import { pool } from '../../db/pool.js';
 import { config } from '../../config/env.js';
 import { AppError } from '../../utils/AppError.js';
 import { decodificarImagen } from '../gastos/almacen.js';
-import { consultarClaude, claveClaude, describirErrorClaude, MODELO_CLAUDE } from './ia/claude.js';
 import { consultarGemini, claveGemini, describirErrorGemini, modeloGemini } from './ia/gemini.js';
 
 // Lado mayor con que se envía cada foto: sobre este tamaño los modelos la reducen igual, así que achicarla
@@ -64,12 +62,11 @@ const esquemaRespuesta = z.object({
 
 // ------------------------------------------------------------------ proveedores
 export const PROVEEDORES = {
-  claude: { nombre: 'Claude (Anthropic)', tieneClave: claveClaude, consultar: consultarClaude, modelo: () => MODELO_CLAUDE, describirError: describirErrorClaude },
   gemini: { nombre: 'Gemini (Google)', tieneClave: claveGemini, consultar: consultarGemini, modelo: modeloGemini, describirError: describirErrorGemini },
 };
 
 // Qué proveedor usar: el que diga IA_PROVEEDOR (si tiene su clave) o, si no se indicó, el primero que
-// tenga clave (Claude, luego Gemini). null = ninguno disponible.
+// tenga clave. null = ninguno disponible.
 export function elegirProveedor(env = process.env) {
   const pedido = env.IA_PROVEEDOR?.trim().toLowerCase();
   if (pedido) return PROVEEDORES[pedido]?.tieneClave(env) ? pedido : null;

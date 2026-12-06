@@ -1,7 +1,7 @@
 # Despliegue de DeliMaster en Railway
 
 Guía para pasar el piloto desde el PC con Tailscale a Railway, de modo que la app no dependa de que el PC esté encendido.
-Cada paso indica **quién lo hace**: el equipo (en el navegador, con su cuenta) o Claude (en este PC, con la CLI).
+Cada paso indica **dónde se hace**: en el navegador (con la cuenta del equipo) o en el PC del equipo (con la CLI).
 
 ## Cómo queda
 
@@ -63,13 +63,13 @@ npm.cmd install -g @railway/cli
 railway login
 ```
 
-El segundo comando abre el navegador para autorizar el PC. Desde ahí, Claude puede ejecutar los pasos de la parte 4.
+El segundo comando abre el navegador para autorizar el PC. Desde ahí se pueden ejecutar los pasos de la parte 4.
 
 ---
 
-## Parte 2. Subir la preparación a GitHub (Claude)
+## Parte 2. Subir la preparación a GitHub (PC del equipo)
 
-Claude sube a `version-completa`, en el repositorio privado, el commit que deja el proyecto listo para Railway: `package.json` en la raíz, correo por Brevo, scripts de variables y de traspaso, y esta guía.
+Se sube a `version-completa`, en el repositorio privado, el commit que deja el proyecto listo para Railway: `package.json` en la raíz, correo por Brevo, scripts de variables y de traspaso, y esta guía.
 
 ---
 
@@ -102,7 +102,7 @@ Claude sube a `version-completa`, en el repositorio privado, el commit que deja 
 
 ### 3.3 Variables
 
-1. Claude genera en este PC el archivo `railway-variables.env` con `npm.cmd run variables-railway --prefix backend`. Toma los valores del `backend/.env` sin mostrarlos y Git lo excluye.
+1. Generar en el PC el archivo `railway-variables.env` con `npm.cmd run variables-railway --prefix backend`. Toma los valores del `backend/.env` sin mostrarlos y Git lo excluye.
 2. Abrir ese archivo, copiar todo y pegarlo en el servicio **DeliMaster → Variables → Raw Editor → Update Variables**.
 3. Completar `BREVO_API_KEY` con la clave del paso 1.2 y revisar que `CORREO_REMITENTE` sea el correo confirmado en Brevo, por ejemplo `DeliMaster <correo@confirmado.cl>`.
 4. **Borrar `railway-variables.env`** del PC.
@@ -118,22 +118,22 @@ Las variables con `${{...}}` las completa Railway: `DATABASE_URL` toma la base d
 
 1. **Settings → Networking → Generate Domain.** Si pide un puerto, usar el que muestra Railway; la app lee la variable `PORT` que pone la plataforma.
 2. Anotar la dirección, por ejemplo `https://delimaster-production.up.railway.app`.
-3. Volver a desplegar (**Deploy**). Esta vez debe terminar en verde. Claude revisa el registro de compilación; la primera tarda varios minutos, porque compila la web de Lite, de Pro y el panel.
+3. Volver a desplegar (**Deploy**). Esta vez debe terminar en verde. Revisar el registro de compilación; la primera tarda varios minutos, porque compila la web de Lite, de Pro y el panel.
 
 ---
 
-## Parte 4. Día del cambio (Claude, con el equipo avisado, unos 30 minutos)
+## Parte 4. Día del cambio (PC del equipo, con los testers avisados, unos 30 minutos)
 
 Mientras dura, **nadie usa la app**, para que no se pierdan datos entre el PC y Railway.
 
 | # | Paso | Quién |
 |---|---|---|
 | 1 | Avisar a los testers y apagar el servidor del PC (Ctrl+C en la ventana «Servidor DeliMaster») | Equipo |
-| 2 | Respaldo final de la base del PC: `npm.cmd run respaldo --prefix backend` | Claude |
-| 3 | Copiar la base a Railway y comparar los conteos (usuarios, solicitudes, pagos, mensajes, migraciones):<br>`railway run --service Postgres -- node --env-file=backend/.env backend/scripts/subir-base-railway.js backend/respaldos/<archivo>.dump` | Claude |
-| 4 | Subir las fotos al disco: `railway volume files upload backend/uploads /uploads` | Claude |
-| 5 | Reiniciar el servicio DeliMaster en Railway | Claude o equipo |
-| 6 | Actualizar las apps Android por OTA con la nueva dirección (`EXPO_PUBLIC_API_URL=https://<dominio>/api`) y dejarla en `mobile/eas.json` | Claude |
+| 2 | Respaldo final de la base del PC: `npm.cmd run respaldo --prefix backend` | Equipo |
+| 3 | Copiar la base a Railway y comparar los conteos (usuarios, solicitudes, pagos, mensajes, migraciones):<br>`railway run --service Postgres -- node --env-file=backend/.env backend/scripts/subir-base-railway.js backend/respaldos/<archivo>.dump` | Equipo |
+| 4 | Subir las fotos al disco: `railway volume files upload backend/uploads /uploads` | Equipo |
+| 5 | Reiniciar el servicio DeliMaster en Railway | Equipo |
+| 6 | Actualizar las apps Android por OTA con la nueva dirección (`EXPO_PUBLIC_API_URL=https://<dominio>/api`) y dejarla en `mobile/eas.json` | Equipo |
 | 7 | Pruebas de la parte 5 | Todos |
 | 8 | Cerrar el link antiguo: `tailscale funnel --https=443 off` | Equipo |
 

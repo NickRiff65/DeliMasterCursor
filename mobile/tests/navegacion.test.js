@@ -38,7 +38,7 @@ describe('Navegación según la sesión', () => {
     expect(tokenGuardado()).toBeNull();
   });
 
-  // Antes cualquier falla al abrir (sin señal, servidor lento) borraba el token y había que volver a entrar
+  // Una falla de red al abrir (sin señal, servidor lento) no debe cerrar la sesión
   test('sin señal al abrir la app, la sesión guardada sigue abierta', async () => {
     sesionGuardada('token-valido');
     require('expo-secure-store').__datos.set('delimaster.usuario.lite', JSON.stringify(cliente));
@@ -72,7 +72,7 @@ describe('Navegación según la sesión', () => {
     const app = await abrirApp({ ruta: '/maestros', pantallas: { 'aceptar-terminos': AceptarTerminos } });
     expect(await screen.findByText('Hola, Valentina')).toBeOnTheScreen();
     expect(app.ruta()).toBe('/aceptar-terminos');
-    // El resumen ya no ofrece guardar la tarjeta (el equipo lo consideró innecesario)
+    // El resumen no ofrece guardar la tarjeta
     expect(screen.queryByText(/guardar tu tarjeta/i)).toBeNull();
 
     const aceptar = screen.getByRole('button', { name: 'Aceptar y continuar' });

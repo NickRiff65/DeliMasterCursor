@@ -10,7 +10,7 @@ import { colores, crearEstilos, espacio, letra, radio } from '../theme';
 import { useTema } from '../context/tema';
 
 // DeliMaster Pro · Perfil: lo que el maestro configura una vez y consulta de vez en cuando.
-// Ya no ocupa la portada: se entra desde la barra inferior.
+// Se entra desde la barra inferior.
 // Íconos de línea (PNG con fondo transparente) que se pintan del color del tema
 const OPCIONES = [
   {

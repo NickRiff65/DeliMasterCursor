@@ -145,7 +145,7 @@ for (const nombre of Object.keys(paletas.claro)) {
   Object.defineProperty(colores, nombre, { get: () => vigente[nombre], enumerable: true });
 }
 
-// Letra más grande (recomendación del profesor): muchos maestros son mayores y usan el celular con las
+// Letra más grande: muchos maestros son mayores y usan el celular con las
 // manos grandes, ocupadas o sucias. Toda la app agranda la letra en esta proporción, y con ella la
 // altura mínima de botones, campos y chips (más fáciles de tocar): bastante en la de maestros y un
 // poco en la de clientes.

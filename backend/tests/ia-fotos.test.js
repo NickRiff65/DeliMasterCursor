@@ -4,7 +4,7 @@ import request from 'supertest';
 import sharp from 'sharp';
 import { hayBaseDeDatos, motivoOmision, prepararBase, limpiarBase, partirNombre } from './helpers/db.js';
 
-// Detección del problema por foto con IA (desafío del profesor). Las pruebas nunca llaman a la IA real:
+// Detección del problema por foto con IA. Las pruebas nunca llaman a la IA real:
 // usan un analizador simulado que recibe las fotos ya preparadas y devuelve lo que respondería el modelo.
 describe('Detección del problema por foto (IA)', { skip: !hayBaseDeDatos && motivoOmision }, () => {
   let app, pool, usarAnalizadorFotos;

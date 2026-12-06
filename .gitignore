@@ -18,3 +18,9 @@ fotos-ia/
 
 # Variables para pegar en Railway (npm run variables-railway): contiene las claves del servidor
 railway-variables.env
+
+# Configuración local de herramientas del editor (no es parte del proyecto)
+.claude/
+mobile/.claude/
+AGENTS.md
+CLAUDE.md

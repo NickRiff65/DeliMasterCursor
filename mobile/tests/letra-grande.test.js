@@ -5,7 +5,7 @@ import { MARGEN_INFERIOR_BARRA } from '../src/components/BarraPro';
 import { crearEstilos, ESCALA_LETRA_LITE, ESCALA_LETRA_PRO, letra } from '../src/theme';
 import { abrirApp, prestador, sesionGuardada, simularApi, usarVariante } from './ayudas';
 
-// Recomendación del profesor: letra más grande en la app de maestros (muchos son mayores y usan
+// Letra más grande en la app de maestros (muchos son mayores y usan
 // el celular con las manos grandes o sucias). La de clientes la agranda un poco menos.
 const estiloDe = (elemento) => StyleSheet.flatten(elemento.props.style);
 
