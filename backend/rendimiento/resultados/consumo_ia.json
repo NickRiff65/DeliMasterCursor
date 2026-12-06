@@ -1,0 +1,40 @@
+{
+  "fecha": "2026-12-06T06:26:28.513Z",
+  "mediciones": [
+    {
+      "fotos": 1,
+      "modelo": "gemini-3.1-flash-lite",
+      "tokens_entrada": 1906,
+      "tokens_salida": 202,
+      "costo_usd": 0.0007795
+    },
+    {
+      "fotos": 1,
+      "modelo": "gemini-3.1-flash-lite",
+      "tokens_entrada": 1906,
+      "tokens_salida": 198,
+      "costo_usd": 0.0007735
+    },
+    {
+      "fotos": 1,
+      "modelo": "gemini-3.1-flash-lite",
+      "tokens_entrada": 1906,
+      "tokens_salida": 214,
+      "costo_usd": 0.0007975
+    },
+    {
+      "fotos": 3,
+      "modelo": "gemini-3.1-flash-lite",
+      "tokens_entrada": 4047,
+      "tokens_salida": 198,
+      "costo_usd": 0.00130875
+    },
+    {
+      "fotos": 3,
+      "modelo": "gemini-3.1-flash-lite",
+      "tokens_entrada": 4047,
+      "tokens_salida": 213,
+      "costo_usd": 0.00133125
+    }
+  ]
+}

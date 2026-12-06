@@ -15,6 +15,7 @@ import { config } from '../../config/env.js';
 import { AppError } from '../../utils/AppError.js';
 import { decodificarImagen } from '../gastos/almacen.js';
 import { consultarGemini, claveGemini, describirErrorGemini, modeloGemini } from './ia/gemini.js';
+import { verificarCupo, registrarConsumo } from './ia/consumo.js';
 
 // Lado mayor con que se envía cada foto: sobre este tamaño los modelos la reducen igual, así que achicarla
 // antes ahorra subida y costo
@@ -75,8 +76,11 @@ export function elegirProveedor(env = process.env) {
 
 // Las pruebas automáticas nunca llaman a una IA real: usan un analizador simulado (usarAnalizadorFotos)
 let analizadorSimulado = null;
-export function usarAnalizadorFotos(fn) {
+let usoSimulado = null;
+// Las pruebas pueden indicar los tokens y el modelo que «informaría» la IA simulada (SPEC-IA-01)
+export function usarAnalizadorFotos(fn, { uso = null, modelo = 'simulado' } = {}) {
   analizadorSimulado = fn;
+  usoSimulado = fn ? { uso, modelo } : null;
 }
 
 export const deteccionFotosDisponible = () => Boolean(analizadorSimulado) || (!config.esTest && Boolean(elegirProveedor()));
@@ -97,7 +101,7 @@ async function prepararFoto(base64) {
 // script de evaluación.
 export async function detectarEnFotos(fotos) {
   const imagenes = await Promise.all(fotos.map(prepararFoto));
-  if (analizadorSimulado) return { resultado: await analizadorSimulado(imagenes), uso: null, modelo: 'simulado', proveedor: 'simulado' };
+  if (analizadorSimulado) return { resultado: await analizadorSimulado(imagenes), ...usoSimulado, proveedor: 'simulado' };
   const proveedor = elegirProveedor();
   if (!proveedor) throw new Error('No hay un proveedor de IA configurado');
   const texto = imagenes.length === 1 ? 'Esta es la foto del problema.' : `Estas son las ${imagenes.length} fotos que subió el cliente.`;
@@ -109,18 +113,21 @@ export async function detectarEnFotos(fotos) {
 // fotos: 1 a 3 imágenes en base64 (validado en la ruta). Devuelve lo que la app usa para rellenar el
 // formulario: el servicio (solo si la IA tiene una confianza media o alta), la descripción sugerida y,
 // si corresponde, un consejo de seguridad y una pregunta para el cliente.
-export async function analizarFotos(fotos) {
+export async function analizarFotos(fotos, usuarioId = null) {
   if (!deteccionFotosDisponible()) {
     throw new AppError('La detección automática por foto no está disponible ahora. Describe el problema con tus palabras.',
       503, 'IA_NO_DISPONIBLE');
   }
   // Una foto inválida se informa como tal (422), antes de llamar a la IA
   await Promise.all(fotos.map((f) => decodificarImagen(f)));
+  // SPEC-IA-01: presupuesto del mes y cuota del cliente, antes de gastar en la IA
+  await verificarCupo(usuarioId);
 
   let detectado;
   try {
     detectado = await detectarEnFotos(fotos);
   } catch (err) {
+    await registrarConsumo({ usuarioId, modelo: modeloGemini(), fotos: fotos.length, uso: null, exito: false });
     // Sin las fotos ni datos del cliente en el registro: solo el proveedor y el tipo de falla
     const proveedor = PROVEEDORES[elegirProveedor()];
     console.error(JSON.stringify({ evento: 'ia_fotos', error: proveedor?.describirError(err) ?? err.message }));
@@ -129,6 +136,7 @@ export async function analizarFotos(fotos) {
   }
 
   const { resultado, modelo } = detectado;
+  await registrarConsumo({ usuarioId, modelo, fotos: fotos.length, uso: detectado.uso, exito: true });
   if (!resultado) {
     return { categoria: null, confianza: 'baja', descripcion: '', peligro: null, pregunta: null, fotos: fotos.map((_, i) => i), otros: [], modelo };
   }

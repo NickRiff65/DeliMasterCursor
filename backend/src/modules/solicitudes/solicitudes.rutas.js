@@ -31,7 +31,7 @@ rutasSolicitudes.get('/analizar-fotos', autorizar('cliente'), (_req, res) => {
   res.json({ disponible: deteccionFotosDisponible() });
 });
 rutasSolicitudes.post('/analizar-fotos', autorizar('cliente'), limiteIaFotos, validar(esquemaAnalizarFotos), async (req, res) => {
-  res.json({ analisis: await analizarFotos(req.body.fotos) });
+  res.json({ analisis: await analizarFotos(req.body.fotos, req.usuario.id) });
 });
 
 // HU-08 / HU-12: crear solicitud (idempotente por id)

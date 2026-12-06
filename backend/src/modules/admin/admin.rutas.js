@@ -8,6 +8,7 @@ import {
   esquemaResolverDisputa, esquemaFiltroDisputas, esquemaTransferencia, esquemaEstadoUsuario, esquemaContabilidad,
 } from './admin.esquemas.js';
 import * as servicio from './admin.servicio.js';
+import { resumenMes } from '../solicitudes/ia/consumo.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const exigirId = (nombre, codigo) => (req, _res, next) => {
@@ -18,6 +19,15 @@ const exigirId = (nombre, codigo) => (req, _res, next) => {
 // Montado en /api/admin (las verificaciones tienen su propio enrutador en /api/admin/verificaciones)
 export const rutasAdmin = Router();
 rutasAdmin.use(autenticar, autorizar('admin'));
+
+// SPEC-IA-01 (R6): consumo de la IA de visión de un mes (AAAA-MM; sin mes, el actual)
+rutasAdmin.get('/consumo-ia', async (req, res) => {
+  const { mes } = req.query;
+  if (mes !== undefined && !/^20\d{2}-(0[1-9]|1[0-2])$/.test(String(mes))) {
+    throw new AppError('El mes debe tener el formato AAAA-MM', 422, 'DATOS_INVALIDOS');
+  }
+  res.json({ consumo: await resumenMes(mes) });
+});
 
 // HU-14: métricas y pendientes del equipo
 rutasAdmin.get('/resumen', async (_req, res) => {
